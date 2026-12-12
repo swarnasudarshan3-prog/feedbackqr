@@ -96,6 +96,11 @@ def _revoke_all_for_user(db: Session, user_id: int) -> None:
     )
 
 
+def revoke_all_sessions(db: Session, user_id: int) -> None:
+    """Revoke every refresh token of the user (caller commits)."""
+    _revoke_all_for_user(db, user_id)
+
+
 def _find_refresh_row(db: Session, token: str) -> RefreshToken | None:
     return db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(token)))
 

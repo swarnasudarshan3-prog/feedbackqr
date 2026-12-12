@@ -47,6 +47,10 @@ Both are off when the variables are empty. The app still works without them.
 
 - **AI sentiment:** set `ANTHROPIC_API_KEY`. Review text is then sent to the Anthropic API.
   Without a key, "Analyze" shows "unavailable" and rating/NPS-only responses are still summarized.
+- **Password reset emails:** set `SMTP_HOST` and `SMTP_FROM` (plus `SMTP_USERNAME`/`SMTP_PASSWORD` if
+  your provider needs a login; port 587 = STARTTLS, 465 = TLS). Without them "Forgot password" still
+  shows the same confirmation but no email is sent. The link goes to `FRONTEND_URL`, works once and
+  expires after 30 minutes; resetting signs the account out everywhere.
 - **Google sign-in:** set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from a Google Cloud
   OAuth client. The redirect URI is built from `FRONTEND_URL`.
 
@@ -96,7 +100,7 @@ npm run build
 - Set `ENVIRONMENT=production`: the backend then refuses to start with a placeholder or short `SECRET_KEY`.
 - Serve it over HTTPS. The refresh cookie is `Secure` in production, and the app has no CSP or HSTS headers of its own.
 - Add a privacy notice. The public form tells customers their written answers may be analyzed by AI, but you still need your own policy.
-- There is no password-reset flow yet.
+- Configure SMTP, or nobody can recover a forgotten password.
 
 ## Project layout
 

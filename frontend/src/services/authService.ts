@@ -2,9 +2,12 @@ import axios, { isAxiosError } from 'axios'
 import api, { CSRF_HEADERS } from '@/services/api'
 import { endLocalSession, markSessionStarted, setAccessToken } from '@/lib/tokenStore'
 import type {
+  ForgotPasswordPayload,
+  ForgotPasswordResponse,
   GoogleAuthUrl,
   GoogleCallbackParams,
   RegisterPayload,
+  ResetPasswordPayload,
   Token,
   User,
 } from '@/types/auth'
@@ -67,6 +70,21 @@ export async function loginRequest(email: string, password: string): Promise<Tok
 export async function registerRequest(payload: RegisterPayload): Promise<User> {
   const { data } = await publicApi.post<User>('/auth/register', payload)
   return data
+}
+
+/**
+ * Always resolves on 202, whether or not the account exists. Uses `publicApi` (no refresh
+ * interceptor, no Authorization header) so a 429 or any error surfaces as-is.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const payload: ForgotPasswordPayload = { email }
+  await publicApi.post<ForgotPasswordResponse>('/auth/forgot-password', payload)
+}
+
+/** 204 on success. 400 `invalid_reset_token` when the token is invalid, expired or already used. */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  const payload: ResetPasswordPayload = { token, password }
+  await publicApi.post('/auth/reset-password', payload)
 }
 
 export async function fetchCurrentUser(): Promise<User> {

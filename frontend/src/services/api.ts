@@ -108,7 +108,7 @@ export function refreshSession(): Promise<string> {
 
 // Pages that must never bounce the visitor to /login (customers on public form links,
 // or the auth pages themselves).
-const PUBLIC_PATH_PREFIXES = ['/login', '/register', '/auth/callback', '/f/']
+const PUBLIC_PATH_PREFIXES = ['/login', '/register', '/forgot-password', '/reset-password', '/auth/callback', '/f/']
 
 function redirectToLogin(): void {
   const path = window.location.pathname

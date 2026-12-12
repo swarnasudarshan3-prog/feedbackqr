@@ -63,6 +63,11 @@ export function LoginForm() {
           error={errors.password?.message}
           {...register('password')}
         />
+        <p className="text-right text-sm">
+          <Link to="/forgot-password" className="font-medium text-purple-600 underline-offset-2 hover:underline focus-visible:underline">
+            Forgot password?
+          </Link>
+        </p>
         <GradientButton type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="w-full">
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </GradientButton>

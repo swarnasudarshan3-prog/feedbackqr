@@ -41,3 +41,28 @@ class Token(BaseModel):
 
 class GoogleUrlOut(BaseModel):
     url: str
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def _lower_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class ForgotPasswordOut(BaseModel):
+    message: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=15, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def _reject_nul(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("password must not contain NUL characters")
+        return value

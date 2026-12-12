@@ -69,6 +69,14 @@ class Settings(BaseSettings):
     SENTIMENT_MODEL: str = "claude-haiku-5-5"
     # Max model calls per owner per UTC day (cost control). Must be >= 1: there is no "unlimited".
     ANALYSIS_DAILY_CAP_PER_USER: int = Field(default=500, ge=1)
+    # Password reset: link lifetime, and the SMTP server used to email it. Leave SMTP_HOST or
+    # SMTP_FROM empty to disable sending (the endpoint still answers the same generic 202).
+    PASSWORD_RESET_EXPIRE_MINUTES: int = Field(default=30, ge=5, le=1440)
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = Field(default=587, ge=1, le=65535)  # 587 = STARTTLS, 465 = implicit TLS
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod
@@ -108,6 +116,11 @@ class Settings(BaseSettings):
         return _is_real_credential(self.GOOGLE_CLIENT_ID) and _is_real_credential(
             self.GOOGLE_CLIENT_SECRET
         )
+
+    @property
+    def smtp_configured(self) -> bool:
+        """True only when a real SMTP host and sender address are set."""
+        return _is_real_credential(self.SMTP_HOST) and _is_real_credential(self.SMTP_FROM)
 
     @model_validator(mode="after")
     def _check_secret_key(self) -> "Settings":

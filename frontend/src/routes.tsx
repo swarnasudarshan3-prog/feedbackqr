@@ -18,6 +18,8 @@ export const appRoutes: RouteObject[] = [
       { path: '/', element: <Navigate to="/dashboard" replace /> },
       { path: '/login', ...page(() => import('@/pages/LoginPage')) },
       { path: '/register', ...page(() => import('@/pages/RegisterPage')) },
+      { path: '/forgot-password', ...page(() => import('@/pages/ForgotPasswordPage')) },
+      { path: '/reset-password', ...page(() => import('@/pages/ResetPasswordPage')) },
       { path: '/auth/callback', ...page(() => import('@/pages/AuthCallbackPage')) },
       { path: '/f/:slug', ...page(() => import('@/pages/PublicFormPage')) },
       {

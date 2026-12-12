@@ -1,19 +1,27 @@
 """Auth router: register, login, refresh, logout, me, Google OAuth."""
 
-from fastapi import APIRouter, Cookie, Depends, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.auth import oauth
 from app.auth.cookies import REFRESH_COOKIE_NAME, clear_refresh_cookie, set_refresh_cookie
+from app.config import settings
 from app.dependencies import get_current_user, get_db, require_csrf_protection
 from app.exceptions import UnauthorizedError, error_response
 from app.models import User
 from app.rate_limit import limiter
-from app.schemas.auth import GoogleUrlOut, RegisterRequest, Token
+from app.schemas.auth import (
+    ForgotPasswordOut,
+    ForgotPasswordRequest,
+    GoogleUrlOut,
+    RegisterRequest,
+    ResetPasswordRequest,
+    Token,
+)
 from app.schemas.user import UserOut
-from app.services import auth_service
+from app.services import auth_service, email_service, password_reset_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -76,6 +84,46 @@ def logout(
     if refresh_token:
         auth_service.logout(db, refresh_token)
     result = Response(status_code=status.HTTP_204_NO_CONTENT)
+    clear_refresh_cookie(result)
+    return result
+
+
+FORGOT_PASSWORD_MESSAGE = (
+    "If an account exists for that email, we've sent a reset link. It expires in "
+    f"{settings.PASSWORD_RESET_EXPIRE_MINUTES} minutes."
+)
+
+
+@router.post(
+    "/forgot-password", response_model=ForgotPasswordOut, status_code=status.HTTP_202_ACCEPTED
+)
+@limiter.limit("5/minute")
+def forgot_password(
+    request: Request,
+    body: ForgotPasswordRequest,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> ForgotPasswordOut:
+    """Always the same answer, whether or not the account exists; the email goes out afterwards."""
+    issued = password_reset_service.request_reset(db, body.email)
+    if issued is not None:
+        address, token = issued
+        background.add_task(
+            email_service.send_password_reset_email,
+            address,
+            password_reset_service.build_reset_link(token),
+        )
+    return ForgotPasswordOut(message=FORGOT_PASSWORD_MESSAGE)
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("10/minute")
+def reset_password(
+    request: Request, body: ResetPasswordRequest, db: Session = Depends(get_db)
+) -> Response:
+    password_reset_service.reset_password(db, body.token, body.password)
+    result = Response(status_code=status.HTTP_204_NO_CONTENT)
+    # A browser holding an old session cookie must not keep it after the reset.
     clear_refresh_cookie(result)
     return result
 

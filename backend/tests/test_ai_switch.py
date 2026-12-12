@@ -174,7 +174,10 @@ def test_revision_chain() -> None:
     script = ScriptDirectory.from_config(_config())
     rev = script.get_revision("0004")
     assert rev is not None and rev.down_revision == "0003"
-    assert script.get_heads() == ["0004"]
+    # 0004 stays in the linear chain; later migrations (0005 password_reset_tokens) extend it.
+    assert script.get_heads() == ["0005"]
+    head = script.get_revision("0005")
+    assert head is not None and head.down_revision == "0004"
 
 
 def test_offline_sql_both_directions() -> None:

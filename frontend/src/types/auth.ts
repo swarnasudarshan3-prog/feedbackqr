@@ -41,6 +41,31 @@ export interface RegisterPayload {
   full_name?: string
 }
 
+/** Body of POST /auth/forgot-password. */
+export interface ForgotPasswordPayload {
+  email: string
+}
+
+/** Answer of POST /auth/forgot-password (202): identical whether or not the account exists. */
+export interface ForgotPasswordResponse {
+  message: string
+}
+
+/** Body of POST /auth/reset-password. The token comes from the emailed link's URL fragment. */
+export interface ResetPasswordPayload {
+  token: string
+  password: string
+}
+
+export interface ForgotPasswordFormValues {
+  email: string
+}
+
+export interface ResetPasswordFormValues {
+  password: string
+  confirm_password: string
+}
+
 export interface GoogleAuthUrl {
   url: string
 }

@@ -6,13 +6,17 @@ import { z } from 'zod'
 import { AnimatedInput } from '@/components/ui/AnimatedInput'
 import { GradientButton } from '@/components/ui/GradientButton'
 import { useAuth } from '@/hooks/useAuth'
+import {
+  PASSWORD_HINT,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MAX_MESSAGE,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MIN_MESSAGE,
+} from '@/lib/passwordRules'
 import { getErrorMessage, getErrorStatus, getFieldErrorMessage } from '@/services/authService'
 import type { RegisterFormValues } from '@/types/auth'
 import { GoogleLoginButton } from './GoogleLoginButton'
 
-/** Length is the only rule (no composition requirements): a passphrase of a few words is fine. */
-const PASSWORD_MIN_LENGTH = 15
-const PASSWORD_MAX_LENGTH = 128
 
 const registerSchema = z
   .object({
@@ -20,8 +24,8 @@ const registerSchema = z
     email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
     password: z
       .string()
-      .min(PASSWORD_MIN_LENGTH, 'Use at least 15 characters.')
-      .max(PASSWORD_MAX_LENGTH, 'Use at most 128 characters.'),
+      .min(PASSWORD_MIN_LENGTH, PASSWORD_MIN_MESSAGE)
+      .max(PASSWORD_MAX_LENGTH, PASSWORD_MAX_MESSAGE),
     confirm_password: z.string().min(1, 'Please confirm your password'),
   })
   .refine((v) => v.password === v.confirm_password, {
@@ -91,7 +95,7 @@ export function RegisterForm() {
           type="password"
           autoComplete="new-password"
           placeholder="At least 15 characters"
-          hint="At least 15 characters. A passphrase of a few words works well."
+          hint={PASSWORD_HINT}
           error={errors.password?.message}
           {...register('password')}
         />

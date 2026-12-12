@@ -1,152 +1,68 @@
-# MicroSaaS Template
+# FeedbackQR
 
-> **Clone. Define. Build.** Full-stack SaaS in minutes.
+Create feedback forms, share them as QR codes, collect customer reviews, get AI sentiment
+analysis, and watch the results on an analytics dashboard.
 
----
+- **Backend:** FastAPI, SQLAlchemy, Alembic, PostgreSQL
+- **Frontend:** React, TypeScript, Vite, Tailwind + shadcn/ui
+- **Auth:** email/password and Google OAuth (optional). The refresh token lives in an httpOnly cookie.
+- **AI:** Anthropic Claude for sentiment (optional). Each form has a switch to turn AI analysis off.
 
-## Quick Start
+## Run it with Docker (recommended)
 
-```bash
-# 1. Clone
-git clone https://github.com/manojkanur/MicroSaaS-Template-Private.git my-saas
-cd my-saas
-
-# 2. Define your product
-# Edit INITIAL.md with your product details
-
-# 3. Generate blueprint
-/generate-prp INITIAL.md
-
-# 4. Build with parallel agents
-/execute-prp PRPs/[name]-prp.md
-```
-
----
-
-## What You Get
-
-- FastAPI backend with JWT + Google OAuth
-- React frontend with modern UI (Framer Motion)
-- PostgreSQL database with migrations
-- Docker + CI/CD ready
-- 80%+ test coverage
-
----
-
-## How It Works
-
-```
-INITIAL.md → /generate-prp → PRP blueprint → /execute-prp → Full App
-
-Phase 1 (Parallel):
-├─ DATABASE-AGENT  → Models + migrations
-├─ BACKEND-AGENT   → API structure
-├─ FRONTEND-AGENT  → React setup
-└─ DEVOPS-AGENT    → Docker + CI
-
-Phase 2 (Per Module):
-├─ Backend endpoints
-└─ Frontend pages
-
-Phase 3 (Parallel):
-├─ TEST-AGENT      → 80%+ coverage
-└─ REVIEW-AGENT    → Security audit
-```
-
----
-
-## Files
-
-| File | Purpose |
-|------|---------|
-| `INITIAL.md` | Define your product |
-| `CLAUDE.md` | Project rules |
-| `skills/*.md` | Code patterns (5 files) |
-| `agents/*.md` | Agent definitions |
-| `.claude/commands/` | Custom commands |
-
----
-
-## Skills (5 files)
-
-| Skill | Contains |
-|-------|----------|
-| `BACKEND.md` | FastAPI + JWT + OAuth + Errors |
-| `FRONTEND.md` | React + UI Kit + API integration |
-| `DATABASE.md` | SQLAlchemy + Alembic |
-| `TESTING.md` | pytest + Vitest |
-| `DEPLOYMENT.md` | Docker + GitHub Actions |
-
----
-
-## Commands
-
-| Command | Description |
-|---------|-------------|
-| `/setup-project` | Interactive wizard |
-| `/generate-prp` | Create implementation blueprint |
-| `/execute-prp` | Build with parallel agents |
-
----
-
-## Tech Stack
-
-- **Backend:** FastAPI + Python 3.11+
-- **Frontend:** React + TypeScript + Vite
-- **Database:** PostgreSQL + SQLAlchemy
-- **Auth:** JWT + Google OAuth
-- **UI:** Chakra UI or Tailwind + Framer Motion
-- **Deploy:** Docker + GitHub Actions
-
----
-
-## Example
+Requires Docker Desktop.
 
 ```bash
-# Define an invoice SaaS in INITIAL.md:
-# - Module: Invoices (CRUD)
-# - Module: Clients (CRUD)
-# - Module: Dashboard
-
-/generate-prp INITIAL.md
-# Creates PRPs/invoice-saas-prp.md
-
-/execute-prp PRPs/invoice-saas-prp.md
-# 4 agents build in parallel
-# ~20-30 minutes for complete app
+cp .env.example .env
 ```
 
----
+Edit `.env` and set at least:
 
-## Output Structure
+| Variable | What to put |
+|----------|-------------|
+| `POSTGRES_PASSWORD` | any strong password |
+| `SECRET_KEY` | 32+ random characters: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 
-```
-my-saas/
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── models/
-│   │   ├── routers/
-│   │   ├── services/
-│   │   └── auth/
-│   ├── alembic/
-│   └── tests/
-├── frontend/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── hooks/
-│       └── services/
-├── docker-compose.yml
-└── .github/workflows/
-```
-
----
-
-## Run Locally
+Then start everything:
 
 ```bash
-# Backend
+docker compose up -d --build
+```
+
+Open **http://localhost:3000**, go to `/register` and create an account. Passwords need at
+least 15 characters.
+
+The API is only reachable through the frontend (nginx proxies `/api/v1`). Migrations run
+automatically when the backend starts.
+
+Stop it, and delete the database volume, with:
+
+```bash
+docker compose down -v
+```
+
+### Optional features
+
+Both are off when the variables are empty. The app still works without them.
+
+- **AI sentiment:** set `ANTHROPIC_API_KEY`. Review text is then sent to the Anthropic API.
+  Without a key, "Analyze" shows "unavailable" and rating/NPS-only responses are still summarized.
+- **Google sign-in:** set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from a Google Cloud
+  OAuth client. The redirect URI is built from `FRONTEND_URL`.
+
+## Develop with hot reload
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+This runs the Vite dev server on http://localhost:3000 and the API on http://localhost:8000
+with auto-reload. Set `VITE_API_URL=http://localhost:8000` in `.env` for this mode.
+
+### Without Docker
+
+```bash
+# Backend (needs a running PostgreSQL; set DATABASE_URL in .env)
 cd backend
 pip install -r requirements.txt
 alembic upgrade head
@@ -156,7 +72,37 @@ uvicorn app.main:app --reload
 cd frontend
 npm install
 npm run dev
+```
 
-# Docker
-docker-compose up -d
+## Checks
+
+```bash
+# Backend
+cd backend
+ruff check app tests alembic
+mypy app
+pytest
+
+# Frontend
+cd frontend
+npm run lint
+npm run type-check
+npm test
+npm run build
+```
+
+## Notes before using it for real
+
+- Set `ENVIRONMENT=production`: the backend then refuses to start with a placeholder or short `SECRET_KEY`.
+- Serve it over HTTPS. The refresh cookie is `Secure` in production, and the app has no CSP or HSTS headers of its own.
+- Add a privacy notice. The public form tells customers their written answers may be analyzed by AI, but you still need your own policy.
+- There is no password-reset flow yet.
+
+## Project layout
+
+```
+backend/    FastAPI app, Alembic migrations, tests
+frontend/   React app, tests, nginx config
+PRPs/       Product blueprint and API contract
+agents/ skills/ .claude/   AI-assisted build workflow (see CLAUDE.md)
 ```

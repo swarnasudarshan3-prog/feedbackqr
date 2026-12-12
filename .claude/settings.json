@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "mcp__claude-in-chrome__find",
+      "mcp__claude-in-chrome__get_page_text",
+      "mcp__plugin_playwright_playwright__browser_take_screenshot",
+      "mcp__claude_ai_Google_Drive__search_files",
+      "mcp__claude_ai_Make__data-store-records_list",
+      "mcp__claude_ai_Make__scenarios_get",
+      "mcp__claude_ai_Make__executions_search-io-data-in-execution",
+      "mcp__claude_ai_OpenSEO__get_search_console_performance",
+      "mcp__claude_ai_OpenSEO__inspect_urls",
+      "mcp__claude_ai_Metricool_Social_Media_Management__getScheduledPosts",
+      "mcp__claude_ai_Adspirer_Social_Ads__meta_ads_read",
+      "mcp__claude_ai_Firecrawl__firecrawl_scrape",
+      "mcp__claude_ai_Firecrawl__firecrawl_search"
+    ]
+  }
+}
